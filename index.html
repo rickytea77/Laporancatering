@@ -1,0 +1,956 @@
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Management System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  .table-wrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 320px);  /* Batasi tinggi tabel */
+  padding: 20px;
+  position: relative;
+}
+
+thead {
+  position: sticky;  /* Bikin header sticky */
+  top: 0;
+  z-index: 100;
+}
+
+th {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 15px 10px;
+  text-align: left;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);  /* Shadow biar keliatan */
+}
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 100%;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .controls {
+    padding: 20px 30px;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .filter-group label {
+    font-weight: 600;
+    color: #495057;
+  }
+
+  .filter-group select {
+    padding: 8px 15px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .filter-group select:hover {
+    border-color: #667eea;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-success {
+    background: #28a745;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #218838;
+    transform: translateY(-2px);
+  }
+
+  .btn-warning {
+    background: #ffc107;
+    color: #000;
+    padding: 5px 10px;
+    font-size: 12px;
+    margin-right: 5px;
+  }
+
+  .btn-warning:hover {
+    background: #e0a800;
+  }
+
+  .btn-danger {
+    background: #dc3545;
+    color: white;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .btn-danger:hover {
+    background: #c82333;
+  }
+
+  .btn-info {
+    background: #17a2b8;
+    color: white;
+  }
+
+  .btn-info:hover {
+    background: #138496;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    padding: 20px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 10px;
+    text-align: left;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  tr:hover {
+    background: #f8f9fa;
+  }
+
+  .badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .badge-sedang {
+    background: #ffc107;
+    color: #000;
+  }
+
+  .badge-rendah {
+    background: #90ee90;
+    color: #000;
+  }
+
+  .badge-tinggi {
+    background: #dc3545;
+    color: white;
+  }
+
+  .status-open {
+    background: #28a745;
+    color: white;
+  }
+
+  .status-closed {
+    background: #6c757d;
+    color: white;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .modal-header h2 {
+    color: #667eea;
+  }
+
+  .close {
+    font-size: 28px;
+    cursor: pointer;
+    color: #6c757d;
+  }
+
+  .close:hover {
+    color: #dc3545;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .auto-save-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 999;
+  }
+
+  .auto-save-indicator.show {
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .controls {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .filter-group {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    table {
+      font-size: 11px;
+    }
+
+    th, td {
+      padding: 8px 5px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-clipboard-list"></i> Sistem Manajemen Komplain</h1>
+    <p>Kelola dan pantau semua komplain dengan mudah</p>
+  </div>
+
+  <div class="controls">
+    <div class="filter-group">
+      <label>Periode:</label>
+      <select id="periodFilter">
+        <option value="">Semua Periode</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Lokasi:</label>
+      <select id="locationFilter">
+        <option value="">Semua Lokasi</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Status:</label>
+      <select id="statusFilter">
+        <option value="">Semua Status</option>
+        <option value="Open">Open</option>
+        <option value="Closed">Closed</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" onclick="openModal()">
+      <i class="fas fa-plus"></i> Tambah Komplain
+    </button>
+    
+    <button class="btn btn-success" onclick="exportToCSV()">
+      <i class="fas fa-file-csv"></i> Export CSV
+    </button>
+
+    <button class="btn btn-info" onclick="loadSampleData()">
+      <i class="fas fa-database"></i> Load Sample Data
+    </button>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Tanggal</th>
+          <th>Nama Klien/Dept</th>
+          <th>Jenis Komplain</th>
+          <th>Deskripsi</th>
+          <th>Kategori</th>
+          <th>Level Urgensi</th>
+          <th>Analisa Penyebab</th>
+          <th>Tindakan Perbaikan</th>
+          <th>Tindakan Pencegahan</th>
+          <th>PIC</th>
+          <th>Status</th>
+          <th>Tanggal Selesai</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Tambah Komplain Baru</h2>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <form id="complaintForm" onsubmit="saveComplaint(event)">
+      <input type="hidden" id="editIndex">
+      
+      <div class="form-group">
+        <label>Tanggal *</label>
+        <input type="date" id="tanggal" required>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Klien/Departemen *</label>
+        <input type="text" id="namaKlien" required>
+      </div>
+
+      <div class="form-group">
+        <label>Jenis Komplain *</label>
+        <input type="text" id="jenisKomplain" required>
+      </div>
+
+      <div class="form-group">
+        <label>Deskripsi Komplain *</label>
+        <textarea id="deskripsi" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Kategori *</label>
+        <select id="kategori" required>
+          <option value="">Pilih Kategori</option>
+          <option value="Hygiene">Hygiene</option>
+          <option value="Food">Food</option>
+          <option value="Service">Service</option>
+          <option value="Equipment">Equipment</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Level Urgensi *</label>
+        <select id="levelUrgensi" required>
+          <option value="">Pilih Level</option>
+          <option value="Rendah">Rendah</option>
+          <option value="Sedang">Sedang</option>
+          <option value="Tinggi">Tinggi</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Analisa Penyebab *</label>
+        <textarea id="analisaPenyebab" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tindakan Perbaikan *</label>
+        <textarea id="tindakanPerbaikan" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tindakan Pencegahan *</label>
+        <textarea id="tindakanPencegahan" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>PIC (Person in Charge) *</label>
+        <input type="text" id="pic" required>
+      </div>
+
+      <div class="form-group">
+        <label>Status *</label>
+        <select id="status" required>
+          <option value="Open">Open</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tanggal Selesai</label>
+        <input type="date" id="tanggalSelesai">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <i class="fas fa-save"></i> Simpan
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="auto-save-indicator" id="autoSaveIndicator">
+  <i class="fas fa-check-circle"></i> Data tersimpan otomatis
+</div>
+
+<script>
+// ====== CONFIG ======
+let complaints = [];
+const DB_NAME = 'complaints-db';
+const DB_VERSION = 1;
+const DB_STORE = 'complaints';
+let db;
+
+// Chart instances
+let chartBar = null;
+let chartLine = null;
+let chartPie = null;
+
+// ====== OPEN / CREATE DB ======
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onerror = (event) => {
+      console.error('Gagal membuka IndexedDB:', event);
+      reject(event);
+    };
+
+    request.onsuccess = (event) => {
+      db = event.target.result;
+      resolve(db);
+    };
+
+    request.onupgradeneeded = (event) => {
+      db = event.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE, { keyPath: 'id' });
+      }
+    };
+  });
+}
+
+// ====== SAVE ALL DATA TO DB (overwrite) ======
+function saveData() {
+  if (!db) {
+    console.warn('DB belum siap saat saveData dipanggil');
+    return;
+  }
+  const tx = db.transaction([DB_STORE], 'readwrite');
+  const store = tx.objectStore(DB_STORE);
+
+  const clearReq = store.clear();
+  clearReq.onsuccess = () => {
+    // tulis ulang semua item
+    complaints.forEach(item => store.put(item));
+  };
+  clearReq.onerror = (e) => {
+    console.error('Gagal clear store:', e);
+    alert('Gagal menyimpan data ke IndexedDB.');
+  };
+
+  tx.oncomplete = () => {
+    showAutoSaveIndicator();
+    // reload from DB to ensure consistency (and update charts)
+    loadData();
+  };
+
+  tx.onerror = (e) => {
+    console.error('Transaction error saat saveData:', e);
+    alert('Gagal menyimpan data (transaction error).');
+  };
+}
+
+// ====== LOAD DATA FROM DB ======
+function loadData() {
+  if (!db) return;
+  const tx = db.transaction([DB_STORE], 'readonly');
+  const store = tx.objectStore(DB_STORE);
+  const req = store.getAll();
+
+  req.onsuccess = (e) => {
+    complaints = e.target.result || [];
+    renderTable();
+    updateFilters();
+    updateCharts();
+  };
+
+  req.onerror = (e) => {
+    console.error('Error loadData:', e);
+  };
+}
+
+// ====== UI HELPERS (autosave indicator) ======
+function showAutoSaveIndicator() {
+  const indicator = document.getElementById('autoSaveIndicator');
+  if (!indicator) return;
+  indicator.classList.add('show');
+  setTimeout(() => indicator.classList.remove('show'), 2000);
+}
+
+// ====== SAMPLE DATA (opsional) ======
+const sampleData = [
+  { id: 1, tanggal: '2024-11-25', namaKlien: 'HCGA', jenisKomplain: 'Terdapat potongan tali karung beras', deskripsi: 'Ditemukan tali karung dalam packmeal nasi super', kategori: 'Hygiene', levelUrgensi: 'Sedang', analisaPenyebab: 'Saat membuka beras dari karung kurang diperhatikan', tindakanPerbaikan: 'Training petugas dalam membuka karung beras', tindakanPencegahan: 'Buat SOP/Sign', pic: 'Awang', status: 'Open', tanggalSelesai: '2024-11-26' },
+  { id: 2, tanggal: '2024-12-03', namaKlien: 'HCGA', jenisKomplain: 'Samgori bihun pengantin', deskripsi: 'Ada kecepakan bahwa bama bihun tidak boleh disajikan dan digoreng balado', kategori: 'Food', levelUrgensi: 'Rendah', analisaPenyebab: 'Koki kurang koordinasi dgn team', tindakanPerbaikan: 'Bikin tulisan', tindakanPencegahan: 'Pasang tulisan', pic: 'Awang / pak Royke', status: 'Closed', tanggalSelesai: '2024-12-04' },
+  { id: 3, tanggal: '2024-12-03', namaKlien: 'Carpenter', jenisKomplain: 'Bungkusan packmeal tidak ada lauknya', deskripsi: 'Dalam bungkusan packmeal ditemukan ada 2 bungkus tidak ada lauknya', kategori: 'Service', levelUrgensi: 'Tinggi', analisaPenyebab: 'Kurang teliti', tindakanPerbaikan: 'Reminder', tindakanPencegahan: 'Tulisan pengingat', pic: 'Awang dan priskila', status: 'Closed', tanggalSelesai: '2024-12-04' },
+  { id: 4, tanggal: '2024-12-05', namaKlien: 'HCGA', jenisKomplain: 'Ulat sayur', deskripsi: 'Ulat sayur terdapat ketika klien makan malam', kategori: 'Equipment', levelUrgensi: 'Tinggi', analisaPenyebab: 'Pencucian kurang', tindakanPerbaikan: 'Perbaiki SOP', tindakanPencegahan: 'Training', pic: 'Head cook/SPV catering', status: 'Open', tanggalSelesai: '2024-12-10' }
+];
+
+// ====== TABLE RENDERING (sama seperti sebelumnya) ======
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  if (!tbody) return;
+  const periodFilter = document.getElementById('periodFilter').value;
+  const locationFilter = document.getElementById('locationFilter').value;
+  const statusFilter = document.getElementById('statusFilter').value;
+
+  const filtered = complaints.filter(c => {
+    let match = true;
+    if (periodFilter && !c.tanggal.includes(periodFilter)) match = false;
+    if (locationFilter && c.namaKlien !== locationFilter) match = false;
+    if (statusFilter && c.status !== statusFilter) match = false;
+    return match;
+  });
+
+  tbody.innerHTML = filtered.map((c, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${formatDate(c.tanggal)}</td>
+      <td>${c.namaKlien}</td>
+      <td>${c.jenisKomplain}</td>
+      <td>${c.deskripsi}</td>
+      <td>${c.kategori}</td>
+      <td><span class="badge badge-${c.levelUrgensi.toLowerCase()}">${c.levelUrgensi}</span></td>
+      <td>${c.analisaPenyebab}</td>
+      <td>${c.tindakanPerbaikan}</td>
+      <td>${c.tindakanPencegahan}</td>
+      <td>${c.pic}</td>
+      <td><span class="badge status-${c.status.toLowerCase()}">${c.status}</span></td>
+      <td>${c.tanggalSelesai ? formatDate(c.tanggalSelesai) : '-'}</td>
+      <td>
+        <button class="btn btn-warning" onclick="editComplaint(${c.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger" onclick="deleteComplaint(${c.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ====== UTIL: format date & filters update ======
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  const day = d.getDate();
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  return `${day}-${months[d.getMonth()]}`;
+}
+
+function updateFilters() {
+  const periodEl = document.getElementById('periodFilter');
+  const locationEl = document.getElementById('locationFilter');
+  if (!periodEl || !locationEl) return;
+
+  const periods = [...new Set(complaints.map(c => c.tanggal ? c.tanggal.substring(0,7) : ''))].filter(Boolean);
+  const locations = [...new Set(complaints.map(c => c.namaKlien))];
+
+  periodEl.innerHTML = '<option value="">Semua Periode</option>' + periods.map(p => `<option value="${p}">${formatPeriod(p)}</option>`).join('');
+  locationEl.innerHTML = '<option value="">Semua Lokasi</option>' + locations.map(l => `<option value="${l}">${l}</option>`).join('');
+}
+
+function formatPeriod(period) {
+  const [y,m] = period.split('-');
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+  return `${months[parseInt(m,10)-1]} ${y}`;
+}
+
+// ====== FILTER EVENTS (safe if elements exist) ======
+['periodFilter','locationFilter','statusFilter'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', renderTable);
+});
+
+// ====== MODAL & FORM ======
+function openModal() {
+  const modal = document.getElementById('modal');
+  if (!modal) return;
+  modal.classList.add('active');
+  document.getElementById('modalTitle').textContent = 'Tambah Komplain Baru';
+  const form = document.getElementById('complaintForm');
+  if (form) form.reset();
+  const editIdx = document.getElementById('editIndex');
+  if (editIdx) editIdx.value = '';
+  const tanggalEl = document.getElementById('tanggal');
+  if (tanggalEl) tanggalEl.valueAsDate = new Date();
+}
+
+function closeModal() {
+  const modal = document.getElementById('modal');
+  if (!modal) return;
+  modal.classList.remove('active');
+}
+
+function editComplaint(id) {
+  const complaint = complaints.find(c => c.id === id);
+  if (!complaint) return;
+  openModal();
+  document.getElementById('modalTitle').textContent = 'Edit Komplain';
+  document.getElementById('editIndex').value = id;
+  for (const key in complaint) {
+    const el = document.getElementById(key);
+    if (el) el.value = complaint[key];
+  }
+}
+
+function saveComplaint(event) {
+  event.preventDefault();
+  const editId = document.getElementById('editIndex').value;
+  const newItem = {
+    id: editId ? parseInt(editId) : Date.now(),
+    tanggal: document.getElementById('tanggal').value,
+    namaKlien: document.getElementById('namaKlien').value,
+    jenisKomplain: document.getElementById('jenisKomplain').value,
+    deskripsi: document.getElementById('deskripsi').value,
+    kategori: document.getElementById('kategori').value,
+    levelUrgensi: document.getElementById('levelUrgensi').value,
+    analisaPenyebab: document.getElementById('analisaPenyebab').value,
+    tindakanPerbaikan: document.getElementById('tindakanPerbaikan').value,
+    tindakanPencegahan: document.getElementById('tindakanPencegahan').value,
+    pic: document.getElementById('pic').value,
+    status: document.getElementById('status').value,
+    tanggalSelesai: document.getElementById('tanggalSelesai').value
+  };
+
+  if (editId) {
+    const idx = complaints.findIndex(c => c.id === parseInt(editId));
+    if (idx > -1) complaints[idx] = newItem;
+  } else {
+    complaints.push(newItem);
+  }
+
+  saveData();
+  renderTable();
+  updateFilters();
+  closeModal();
+}
+
+function deleteComplaint(id) {
+  if (!confirm('Apakah Anda yakin ingin menghapus komplain ini?')) return;
+  complaints = complaints.filter(c => c.id !== id);
+  saveData();
+  renderTable();
+  updateFilters();
+}
+
+// ====== EXPORT CSV (sama) ======
+function exportToCSV() {
+  const headers = ['No','Tanggal','Nama Klien/Dept','Jenis Komplain','Deskripsi','Kategori','Level Urgensi','Analisa Penyebab','Tindakan Perbaikan','Tindakan Pencegahan','PIC','Status','Tanggal Selesai'];
+  const rows = complaints.map((c,i) => [i+1,c.tanggal,c.namaKlien,c.jenisKomplain,c.deskripsi,c.kategori,c.levelUrgensi,c.analisaPenyebab,c.tindakanPerbaikan,c.tindakanPencegahan,c.pic,c.status,c.tanggalSelesai||'']);
+  let csv = headers.join(',') + '\n';
+  rows.forEach(r => csv += r.map(cell => `"${cell}"`).join(',') + '\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `complaints_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+}
+
+// ====== CHARTS: init, compute data, update ======
+// Ensure Chart.js loaded (dynamic include if not)
+async function ensureChartJs() {
+  if (window.Chart) return;
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Gagal load Chart.js'));
+    document.head.appendChild(s);
+  });
+}
+
+async function initCharts() {
+  await ensureChartJs();
+
+  // Create canvas elements dynamically if not exists
+  if (!document.getElementById('chartBar')) {
+    const container = document.createElement('div');
+    container.style.display = 'flex';
+    container.style.gap = '20px';
+    container.style.flexWrap = 'wrap';
+    container.innerHTML = `
+      <div style="flex:1; min-width:300px;">
+        <h4 style="margin:8px 0">Bar - Jumlah per Kategori</h4>
+        <canvas id="chartBar"></canvas>
+      </div>
+      <div style="flex:1; min-width:300px;">
+        <h4 style="margin:8px 0">Line - Trend per Tanggal</h4>
+        <canvas id="chartLine"></canvas>
+      </div>
+      <div style="width:320px; min-width:260px;">
+        <h4 style="margin:8px 0">Pie - Distribusi Status</h4>
+        <canvas id="chartPie"></canvas>
+      </div>
+    `;
+    const tableWrapper = document.querySelector('.table-wrapper') || document.body;
+    tableWrapper.insertAdjacentElement('afterend', container);
+  }
+
+  const ctxBar = document.getElementById('chartBar').getContext('2d');
+  const ctxLine = document.getElementById('chartLine').getContext('2d');
+  const ctxPie = document.getElementById('chartPie').getContext('2d');
+
+  // Destroy existing if any (to avoid duplicates)
+  if (chartBar) chartBar.destroy();
+  if (chartLine) chartLine.destroy();
+  if (chartPie) chartPie.destroy();
+
+  chartBar = new Chart(ctxBar, {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Jumlah', data: [] }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  chartLine = new Chart(ctxLine, {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Jumlah per Tanggal', data: [], fill: false, tension: 0.2 }] },
+    options: { responsive: true }
+  });
+
+  chartPie = new Chart(ctxPie, {
+  type: 'pie',
+  data: {
+    labels: [],
+    datasets: [{
+      data: [],
+      backgroundColor: [
+        '#4B0082', // ungu muda
+        '#1E3A8A', // biru terang
+        '#A5D6A7', // hijau muda lembut
+        '#FFF59D', // kuning muda pastel
+        '#7E57C2', // ungu medium
+        '#64B5F6'  // biru muda terang
+      ],
+      borderColor: '#ffffff',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: '#333', // ubah ke '#fff' jika background web kamu gelap
+          font: { size: 13 }
+        }
+      },
+      tooltip: {
+        backgroundColor: '#222',
+        titleColor: '#fff',
+        bodyColor: '#fff'
+      }
+    }
+  }
+});
+
+
+
+
+
+  // first update
+  updateCharts();
+}
+
+function updateCharts() {
+  if (!chartBar || !chartLine || !chartPie) {
+    // try initialize charts if not initialized
+    initCharts().catch(e => console.error('Gagal inisialisasi chart:', e));
+    return;
+  }
+
+  // --- Bar: count per kategori ---
+  const byCategory = complaints.reduce((acc,c) => {
+    const key = c.kategori || 'Uncategorized';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const catLabels = Object.keys(byCategory);
+  const catData = catLabels.map(l => byCategory[l]);
+
+  chartBar.data.labels = catLabels;
+  chartBar.data.datasets[0].data = catData;
+  chartBar.update();
+
+  // --- Line: counts per date (sorted) ---
+  const byDate = complaints.reduce((acc,c) => {
+    const dateKey = c.tanggal || 'Unknown';
+    acc[dateKey] = (acc[dateKey] || 0) + 1;
+    return acc;
+  }, {});
+
+  // sort dates ascending
+  const dateKeys = Object.keys(byDate).sort((a,b) => new Date(a) - new Date(b));
+  const dateData = dateKeys.map(d => byDate[d]);
+
+  chartLine.data.labels = dateKeys.map(k => formatDate(k));
+  chartLine.data.datasets[0].data = dateData;
+  chartLine.update();
+
+  // --- Pie: status distribution ---
+  const byStatus = complaints.reduce((acc,c) => {
+    const s = c.status || 'Unknown';
+    acc[s] = (acc[s] || 0) + 1;
+    return acc;
+  }, {});
+  const statusLabels = Object.keys(byStatus);
+  const statusData = statusLabels.map(l => byStatus[l]);
+
+  chartPie.data.labels = statusLabels;
+  chartPie.data.datasets[0].data = statusData;
+  chartPie.update();
+}
+
+// ====== INIT: open DB, load DB, init charts ======
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await openDB();
+    loadData();
+    await initCharts();
+  } catch (e) {
+    console.error('Init error:', e);
+  }
+});
+
+// ====== click outside modal handler (same) ======
+window.onclick = function(event) {
+  const modal = document.getElementById('modal');
+  if (event.target === modal) closeModal();
+};
+</script>
+
+
+
+</body>
+</html>
